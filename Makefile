@@ -1,4 +1,4 @@
-COMPOSE_FILE = docker-compose.yml
+COMPOSE_FILE = docker-compose.yaml
 COMPOSE = docker compose -f $(COMPOSE_FILE)
 
 .PHONY: up down test test-integration infra-up infra-down
