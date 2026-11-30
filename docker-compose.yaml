@@ -1,0 +1,155 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: go_notes_postgres
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      # Создаем основную БД для notes-svc
+      POSTGRES_DB: ${DB_NAME_NOTES:-goNotesNotes}
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Скрипт для создания второй БД (для jwt-auth)
+      - ./init-db:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME_NOTES:-goNotesNotes}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: go_notes_redis
+    command: redis-server --requirepass ${REDIS_PASSWORD:-redis}
+    ports:
+      - "6380:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: [ "CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD:-redis} ping | grep PONG" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: go_notes_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5673:5672"   # AMQP
+      - "15673:15672" # Management UI (http://localhost:15672)
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # МИКРОСЕРВИСЫ
+  # ==========================================
+
+  jwt-auth:
+    build:
+      context: .
+      dockerfile: services/jwt-auth/Dockerfile
+    container_name: go_notes_jwt_auth
+    restart: always
+    ports:
+      - "9090:9090"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME_AUTH:-goNotesAuth}
+      
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis}
+      REDIS_DB: 0 # База 0 для токенов
+
+      RABBIT_URL: amqp://guest:guest@rabbitmq:5672/
+      RABBIT_EXCHANGE: user.events
+      
+      GRPC_PORT: 9090
+      JWT_SECRET_B64: ${JWT_SECRET_B64}
+      PEPPER_SECRET_B64: ${PEPPER_SECRET_B64}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  notes-svc:
+    build:
+      context: .
+      dockerfile: services/notes/Dockerfile
+    container_name: go_notes_svc
+    restart: always
+    ports:
+      - "9091:9091"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+      DB_NAME: ${DB_NAME_NOTES:-goNotesNotes}
+      
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis}
+      REDIS_DB: 1 # База 1 для кэша заметок (чтобы не пересекаться с токенами)
+
+      RABBIT_URL: amqp://guest:guest@rabbitmq:5672/
+      RABBIT_EXCHANGE: user.events
+      RABBIT_QUEUE: notes.user.registered
+      RABBIT_DLX: notes.dlx
+      RABBIT_DLQ: notes.user.registered.dlq
+      RABBIT_PREFETCH: 10
+      
+      GRPC_PORT: 9091
+      NOTE_CACHE_TTL: 5m
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: go_notes_gateway
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      HTTP_PORT: 8080
+      AUTH_GRPC_ADDR: jwt-auth:9090
+      NOTES_GRPC_ADDR: notes-svc:9091
+      JWT_SECRET_B64: ${JWT_SECRET_B64}
+    depends_on:
+      jwt-auth:
+        condition: service_started
+      notes-svc:
+        condition: service_started
+
+  frontend:
+    build: ./notes-frontend
+    container_name: go_notes_frontend
+    ports:
+      - "8000:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  pgdata:
+  redisdata:

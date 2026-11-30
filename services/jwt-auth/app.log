@@ -1,0 +1,25 @@
+APP: 2026/11/03 17:15:58 main.go:53: error pinging db: failed to connect to `user=postgres database=backend`: 127.0.0.1:5432 (localhost): failed SASL auth: FATAL: password authentication failed for user "postgres" (SQLSTATE 28P01)
+APP: 2026/11/03 17:16:47 main.go:53: error pinging db: failed to connect to `user=postgres database=goNotesAuth`: 127.0.0.1:5432 (localhost): server error: FATAL: database "goNotesAuth" does not exist (SQLSTATE 3D000)
+APP: 2026/11/03 17:19:04 postgresql.go:28: connected to database
+APP: 2026/11/03 17:19:04 main.go:95: server started on :8080
+APP: 2026/11/03 17:23:16 middleware.go:27: auth user: GET /auth/me
+APP: 2026/11/04 19:36:59 postgresql.go:28: connected to database
+APP: 2026/11/04 19:37:00 main.go:88: gRPC server started on :9090
+APP: 2026/11/15 19:33:50 postgresql.go:28: connected to database
+APP: 2026/11/15 19:33:50 publisher.go:48: rabbitmq publisher initialized: exchange=user.events
+APP: 2026/11/15 19:33:50 main.go:93: gRPC server started on :9090
+APP: 2026/11/15 19:42:03 user.go:12: add user login: testuser
+APP: 2026/11/15 19:42:03 publisher.go:91: published user.registered user_id=1 login=testuser
+APP: 2026/11/15 19:42:03 grpc.go:143: gRPC method: /auth.v1.AuthService/Register, duration: 84.782923ms, err: <nil>
+APP: 2026/11/15 19:44:04 user.go:80: get user by login: testuser
+APP: 2026/11/15 19:44:04 grpc.go:143: gRPC method: /auth.v1.AuthService/Login, duration: 31.24178ms, err: <nil>
+APP: 2026/11/15 19:57:14 grpc.go:143: gRPC method: /auth.v1.AuthService/Refresh, duration: 5.190857ms, err: <nil>
+APP: 2026/11/15 21:59:20 postgresql.go:28: connected to database
+APP: 2026/11/15 21:59:20 publisher.go:48: rabbitmq publisher initialized: exchange=user.events
+APP: 2026/11/15 21:59:20 main.go:93: gRPC server started on :9090
+APP: 2026/11/15 22:13:49 user.go:80: get user by login: dfg
+APP: 2026/11/15 22:13:49 grpc.go:143: gRPC method: /auth.v1.AuthService/Login, duration: 27.650151ms, err: rpc error: code = Unauthenticated desc = invalid credentials
+APP: 2026/11/15 22:14:24 user.go:80: get user by login: dfg
+APP: 2026/11/15 22:14:24 grpc.go:143: gRPC method: /auth.v1.AuthService/Login, duration: 463.813µs, err: rpc error: code = Unauthenticated desc = invalid credentials
+APP: 2026/11/15 22:14:49 user.go:80: get user by login: testuser
+APP: 2026/11/15 22:14:49 grpc.go:143: gRPC method: /auth.v1.AuthService/Login, duration: 25.831888ms, err: <nil>

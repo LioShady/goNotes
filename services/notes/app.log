@@ -1,0 +1,57 @@
+APP: 2026/11/15 19:34:22 postgresql.go:26: connected to database
+APP: 2026/11/15 19:34:22 consumer.go:53: rabbitmq consumer initialized: queue=notes.user.registered exchange=user.events
+APP: 2026/11/15 19:34:22 main.go:120: gRPC server started on :9091
+APP: 2026/11/15 19:34:22 consumer.go:79: rabbitmq consumer started on queue notes.user.registered
+APP: 2026/11/15 19:42:03 welcome.go:12: handle user.registered user_id: 1
+APP: 2026/11/15 19:42:03 tag.go:130: create welcome note user_id: 1
+APP: 2026/11/15 19:42:03 tag.go:12: set note tags id: 2
+APP: 2026/11/15 19:42:03 handler.go:37: welcome note created id=2 user_id=1
+APP: 2026/11/15 19:59:18 note.go:109: list notes user_id: 1 tag: 
+APP: 2026/11/15 19:59:18 note.go:168: list notes user_id: 1 tag: 
+APP: 2026/11/15 19:59:18 interceptor.go:26: grpc /notes.v1.NotesService/ListNotes duration=4.309114ms code=OK err=<nil>
+APP: 2026/11/15 20:00:39 note.go:11: create note user_id: 1
+APP: 2026/11/15 20:00:39 note.go:13: create note user_id: 1
+APP: 2026/11/15 20:00:39 interceptor.go:26: grpc /notes.v1.NotesService/CreateNote duration=7.674918ms code=OK err=<nil>
+APP: 2026/11/15 20:01:28 note.go:109: list notes user_id: 1 tag: 
+APP: 2026/11/15 20:01:28 note.go:168: list notes user_id: 1 tag: 
+APP: 2026/11/15 20:01:28 interceptor.go:26: grpc /notes.v1.NotesService/ListNotes duration=3.890979ms code=OK err=<nil>
+APP: 2026/11/15 20:02:44 note.go:35: get note id: 3
+APP: 2026/11/15 20:02:44 interceptor.go:26: grpc /notes.v1.NotesService/GetNote duration=709.696µs code=OK err=<nil>
+APP: 2026/11/15 20:04:10 tag.go:9: set note tags id: 3
+APP: 2026/11/15 20:04:10 note.go:50: get note by id: 3
+APP: 2026/11/15 20:04:10 tag.go:12: set note tags id: 3
+APP: 2026/11/15 20:04:10 interceptor.go:26: grpc /notes.v1.NotesService/SetNoteTags duration=5.226214ms code=OK err=<nil>
+APP: 2026/11/15 20:04:16 note.go:35: get note id: 3
+APP: 2026/11/15 20:04:16 interceptor.go:26: grpc /notes.v1.NotesService/GetNote duration=613.133µs code=OK err=<nil>
+APP: 2026/11/15 20:05:29 note.go:109: list notes user_id: 1 tag: работа
+APP: 2026/11/15 20:05:29 note.go:168: list notes user_id: 1 tag: работа
+APP: 2026/11/15 20:05:29 interceptor.go:26: grpc /notes.v1.NotesService/ListNotes duration=3.763841ms code=OK err=<nil>
+APP: 2026/11/15 20:05:44 note.go:109: list notes user_id: 1 tag: fgh
+APP: 2026/11/15 20:05:44 note.go:168: list notes user_id: 1 tag: fgh
+APP: 2026/11/15 20:05:44 interceptor.go:26: grpc /notes.v1.NotesService/ListNotes duration=2.893594ms code=OK err=<nil>
+APP: 2026/11/15 20:05:50 note.go:109: list notes user_id: 1 tag: работа
+APP: 2026/11/15 20:05:50 note.go:168: list notes user_id: 1 tag: работа
+APP: 2026/11/15 20:05:50 interceptor.go:26: grpc /notes.v1.NotesService/ListNotes duration=7.524921ms code=OK err=<nil>
+APP: 2026/11/15 20:25:26 main.go:99: rabbitmq consumer stopped with error: deliveries channel closed
+APP: 2026/11/15 21:59:30 postgresql.go:26: connected to database
+APP: 2026/11/15 21:59:30 consumer.go:53: rabbitmq consumer initialized: queue=notes.user.registered exchange=user.events
+APP: 2026/11/15 21:59:30 main.go:120: gRPC server started on :9091
+APP: 2026/11/15 21:59:30 consumer.go:79: rabbitmq consumer started on queue notes.user.registered
+APP: 2026/11/15 22:14:49 tag.go:36: list tags user_id: 1
+APP: 2026/11/15 22:14:49 tag.go:80: list tags user_id: 1
+APP: 2026/11/15 22:14:49 note.go:109: list notes user_id: 1 tag: 
+APP: 2026/11/15 22:14:49 note.go:168: list notes user_id: 1 tag: 
+APP: 2026/11/15 22:14:49 interceptor.go:26: grpc /notes.v1.NotesService/ListTags duration=46.166558ms code=OK err=<nil>
+APP: 2026/11/15 22:14:49 interceptor.go:26: grpc /notes.v1.NotesService/ListNotes duration=50.801027ms code=OK err=<nil>
+APP: 2026/11/15 22:14:49 note.go:109: list notes user_id: 1 tag: 
+APP: 2026/11/15 22:14:49 note.go:168: list notes user_id: 1 tag: 
+APP: 2026/11/15 22:14:49 interceptor.go:26: grpc /notes.v1.NotesService/ListNotes duration=2.838384ms code=OK err=<nil>
+APP: 2026/11/15 22:14:49 tag.go:36: list tags user_id: 1
+APP: 2026/11/15 22:14:49 tag.go:80: list tags user_id: 1
+APP: 2026/11/15 22:14:49 interceptor.go:26: grpc /notes.v1.NotesService/ListTags duration=1.6069ms code=OK err=<nil>
+APP: 2026/11/15 22:16:20 main.go:128: shutting down...
+APP: 2026/11/15 22:16:20 consumer.go:84: rabbitmq consumer stopping...
+APP: 2026/11/15 22:16:22 main.go:137: shutdown complete
+APP: 2026/11/15 22:16:22 consumer.go:106: rabbitmq consumer closed
+APP: 2026/11/15 22:16:22 redis.go:40: redis close success
+APP: 2026/11/15 22:16:22 postgresql.go:42: closed database connection

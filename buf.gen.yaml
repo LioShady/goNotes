@@ -1,0 +1,15 @@
+version: v2
+managed:
+  enabled: true
+  override:
+    - file_option: go_package_prefix
+      value: goNotes/gen
+plugins:
+  # Плагин для генерации сообщений (структур данных)
+  - remote: buf.build/protocolbuffers/go
+    out: gen
+    opt: paths=source_relative
+  # Плагин для генерации gRPC сервисов
+  - remote: buf.build/grpc/go
+    out: gen
+    opt: paths=source_relative

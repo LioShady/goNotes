@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package auth.v1;
+
+option go_package = "goNotes/gen/proto/auth/v1;authv1";
+
+service AuthService {
+  rpc Register (RegisterRequest) returns (AuthResponse);
+  rpc Login (LoginRequest) returns (AuthResponse);
+  rpc Refresh (RefreshRequest) returns (AuthResponse);
+  rpc Logout (LogoutRequest) returns (LogoutResponse);
+  rpc Me (MeRequest) returns (MeResponse);
+}
+
+message RegisterRequest {
+  string login = 1;
+  string name = 2;
+  string password = 3;
+}
+
+message LoginRequest {
+  string login = 1;
+  string password = 2;
+}
+
+message RefreshRequest {
+  string refresh_token = 1;
+}
+
+message LogoutRequest {
+  string refresh_token = 1;
+}
+
+message AuthResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 access_exp_unix = 3;
+  int64 refresh_exp_unix = 4;
+}
+
+message MeRequest {
+  // Может пригодиться TODO убрать
+}
+
+message MeResponse {
+  int64 user_id = 1;
+  string login = 2;
+  repeated string roles = 3;
+}
+
+message LogoutResponse {}

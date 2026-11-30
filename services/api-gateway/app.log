@@ -1,0 +1,48 @@
+APP: 2026/11/15 19:32:51 main.go:36: decode JWT_SECRET_B64: illegal base64 data at input byte 0
+APP: 2026/11/15 19:33:15 main.go:91: HTTP server started on :8080
+APP: 2026/11/15 19:42:03 log.go:16: HTTP POST /api/v1/register duration=130.101116ms
+APP: 2026/11/15 19:44:04 log.go:16: HTTP POST /api/v1/login duration=32.427186ms
+APP: 2026/11/15 19:57:14 log.go:16: HTTP POST /api/v1/refresh duration=6.544688ms
+APP: 2026/11/15 19:59:18 notes.go:106: list notes user_id: 1, tag: , limit: 0, offset: 0
+APP: 2026/11/15 19:59:18 log.go:16: HTTP GET /api/v1/notes duration=21.278553ms
+APP: 2026/11/15 20:00:39 notes.go:37: create note user_id: 1
+APP: 2026/11/15 20:00:39 log.go:16: HTTP POST /api/v1/notes duration=10.536626ms
+APP: 2026/11/15 20:01:28 notes.go:106: list notes user_id: 1, tag: , limit: 0, offset: 0
+APP: 2026/11/15 20:01:28 log.go:16: HTTP GET /api/v1/notes duration=9.461493ms
+APP: 2026/11/15 20:02:44 notes.go:79: get note id: 3, user_id: 1
+APP: 2026/11/15 20:02:44 log.go:16: HTTP GET /api/v1/notes/3 duration=2.097466ms
+APP: 2026/11/15 20:04:10 notes.go:220: set note tags id: 3, user_id: 1
+APP: 2026/11/15 20:04:10 log.go:16: HTTP PUT /api/v1/notes/3/tags duration=8.557093ms
+APP: 2026/11/15 20:04:16 notes.go:79: get note id: 3, user_id: 1
+APP: 2026/11/15 20:04:16 log.go:16: HTTP GET /api/v1/notes/3 duration=2.486826ms
+APP: 2026/11/15 20:05:29 notes.go:106: list notes user_id: 1, tag: работа, limit: 0, offset: 0
+APP: 2026/11/15 20:05:29 log.go:16: HTTP GET /api/v1/notes?tag=%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0 duration=8.005176ms
+APP: 2026/11/15 20:05:44 notes.go:106: list notes user_id: 1, tag: fgh, limit: 0, offset: 0
+APP: 2026/11/15 20:05:44 log.go:16: HTTP GET /api/v1/notes?tag=fgh duration=3.592789ms
+APP: 2026/11/15 20:05:50 notes.go:106: list notes user_id: 1, tag: работа, limit: 0, offset: 0
+APP: 2026/11/15 20:05:50 log.go:16: HTTP GET /api/v1/notes?tag=%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%B0 duration=8.678207ms
+APP: 2026/11/15 22:00:04 main.go:91: HTTP server started on :8080
+APP: 2026/11/15 22:07:15 main.go:98: shutting down...
+APP: 2026/11/15 22:07:15 main.go:107: shutdown complete
+APP: 2026/11/15 22:07:19 main.go:92: HTTP server started on :8080
+APP: 2026/11/15 22:13:40 main.go:99: shutting down...
+APP: 2026/11/15 22:13:40 main.go:108: shutdown complete
+APP: 2026/11/15 22:13:43 main.go:101: HTTP server started on :8080
+APP: 2026/11/15 22:13:49 auth.go:68: login grpc error: rpc error: code = Unauthenticated desc = invalid credentials
+APP: 2026/11/15 22:13:49 log.go:16: HTTP POST /api/v1/login duration=90.130935ms
+APP: 2026/11/15 22:14:24 auth.go:68: login grpc error: rpc error: code = Unauthenticated desc = invalid credentials
+APP: 2026/11/15 22:14:24 log.go:16: HTTP POST /api/v1/login duration=6.251915ms
+APP: 2026/11/15 22:14:49 log.go:16: HTTP POST /api/v1/login duration=27.653159ms
+APP: 2026/11/15 22:14:49 notes.go:106: list notes user_id: 1, tag: , limit: 10, offset: 0
+APP: 2026/11/15 22:14:49 notes.go:242: list tags user_id: 1
+APP: 2026/11/15 22:14:49 log.go:16: HTTP GET /api/v1/notes?limit=10&offset=0 duration=79.319334ms
+APP: 2026/11/15 22:14:49 log.go:16: HTTP GET /api/v1/tags duration=59.922525ms
+APP: 2026/11/15 22:14:49 notes.go:106: list notes user_id: 1, tag: , limit: 10, offset: 0
+APP: 2026/11/15 22:14:49 log.go:16: HTTP GET /api/v1/notes?limit=10&offset=0 duration=4.755006ms
+APP: 2026/11/15 22:14:49 notes.go:242: list tags user_id: 1
+APP: 2026/11/15 22:14:49 log.go:16: HTTP GET /api/v1/tags duration=1.94962ms
+APP: 2026/11/15 22:16:17 main.go:108: shutting down...
+APP: 2026/11/15 22:16:17 main.go:117: shutdown complete
+APP: 2026/11/15 22:16:26 main.go:101: HTTP server started on :8080
+APP: 2026/11/15 22:17:05 main.go:108: shutting down...
+APP: 2026/11/15 22:17:05 main.go:117: shutdown complete
