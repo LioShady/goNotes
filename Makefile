@@ -24,7 +24,7 @@ test-integration: infra-up
 infra-up:
 	$(COMPOSE) up -d postgres redis rabbitmq
 	@echo "Waiting for infrastructure..."
-	@sleep 5
+	@sleep 20
 
 # Погасить инфраструктуру и очистить тома
 infra-down:
