@@ -1,18 +1,31 @@
-COMPOSE = docker compose -f services.txt
+COMPOSE_FILE = docker-compose.yml
+COMPOSE = docker compose -f $(COMPOSE_FILE)
 
-.PHONY: test test-integration infra-up infra-down
+.PHONY: up down test test-integration infra-up infra-down
 
+# Запуск всего проекта (сборка образов и старт)
+up:
+	$(COMPOSE) up -d --build
+
+# Полная остановка и удаление контейнеров и томов (БД)
+down:
+	$(COMPOSE) down -v
+
+# Юнит-тесты
 test:
 	go test ./...
 
-test-integration:
-	docker compose -f services.txt up -d postgres redis rabbitmq
+# Интеграционные тесты
+test-integration: infra-up
 	go test -tags=integration -count=1 -timeout=5m ./services/...
+	$(MAKE) infra-down
 
+# Поднять только инфраструктуру (БД, кеш, брокер) для локальной разработки/тестов
 infra-up:
 	$(COMPOSE) up -d postgres redis rabbitmq
-	@echo "waiting for infra..."
+	@echo "Waiting for infrastructure..."
 	@sleep 5
 
+# Погасить инфраструктуру и очистить тома
 infra-down:
 	$(COMPOSE) down -v
