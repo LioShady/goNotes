@@ -1,8 +1,9 @@
 package testutil
 
 import (
-	"fmt"
 	"os"
+	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 
@@ -11,7 +12,6 @@ import (
 )
 
 // Infra отдаёт адреса и готовые соединения к поднятой инфраструктуре.
-// Адреса по умолчанию совпадают с docker-compose.yml (порты 5433/6380/5673).
 type Infra struct {
 	NotesDBURL string
 	AuthDBURL  string
@@ -31,12 +31,12 @@ func LoadInfra(t *testing.T) *Infra {
 		RabbitURL:  env("TEST_RABBIT_URL", "amqp://guest:guest@localhost:5673/"),
 	}
 
-	// БД: ждём, что оба сервиса мигрировали схемы
 	waitFor(t, 30*time.Second, "notes DB", func() error {
 		conn, err := pgx.Connect(t.Context(), inf.NotesDBURL)
 		if err != nil {
 			return err
 		}
+		defer conn.Close(t.Context())
 		return conn.Ping(t.Context())
 	})
 	waitFor(t, 30*time.Second, "auth DB", func() error {
@@ -44,10 +44,9 @@ func LoadInfra(t *testing.T) *Infra {
 		if err != nil {
 			return err
 		}
+		defer conn.Close(t.Context())
 		return conn.Ping(t.Context())
 	})
-
-	// Redis
 	waitFor(t, 30*time.Second, "redis", func() error {
 		rdb := redis.NewClient(&redis.Options{Addr: inf.RedisAddr, Password: inf.RedisPass})
 		defer rdb.Close()
@@ -57,8 +56,7 @@ func LoadInfra(t *testing.T) *Infra {
 	return inf
 }
 
-// FlushRedis чистит БД Redis, чтобы тесты не мешали друг другу.
-// Используем DB 0..2 — покрывает и auth (0), и notes (1).
+// FlushRedis чистит Redis в DB 0..2, чтобы тесты не мешали друг другу.
 func (i *Infra) FlushRedis(t *testing.T) {
 	t.Helper()
 	for db := 0; db <= 2; db++ {
@@ -85,6 +83,30 @@ func (i *Infra) ResetTables(t *testing.T, dbURL string, tables ...string) {
 	}
 }
 
+// NotesMigrations возвращает абсолютный путь к каталогу миграций notes-svc.
+// Вычисляется через runtime.Caller, чтобы не зависеть от cwd при `go test ./...`.
+func NotesMigrations(t *testing.T) string {
+	t.Helper()
+	return absPath(t, "services/notes/internal/storage/migrations")
+}
+
+// AuthMigrations возвращает абсолютный путь к каталогу миграций jwt-auth.
+func AuthMigrations(t *testing.T) string {
+	t.Helper()
+	return absPath(t, "services/jwt-auth/internal/storage/migrations")
+}
+
+func absPath(t *testing.T, rel string) string {
+	t.Helper()
+	_, file, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatalf("cannot determine caller path")
+	}
+	// file — абсолютный путь к tests/testutil/infra.go
+	root := filepath.Join(filepath.Dir(file), "..", "..")
+	return filepath.Join(root, rel)
+}
+
 func env(key, def string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
@@ -104,5 +126,3 @@ func waitFor(t *testing.T, timeout time.Duration, name string, fn func() error) 
 	}
 	t.Fatalf("%s not ready after %s: %v", name, timeout, lastErr)
 }
-
-var _ = fmt.Sprintf

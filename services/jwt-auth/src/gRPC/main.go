@@ -32,7 +32,7 @@ func main() {
 
 	h := hasher.New(8)
 	dbURL := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable", cfg.DBUSER, cfg.DBPASS, cfg.DBHOST, cfg.DBPORT, cfg.DBNAME)
-	db, err := storage.New(dbURL, h, log)
+	db, err := storage.New(dbURL, "/internal/storage/migrations", h, log)
 	if err != nil {
 		log.Fatal(err)
 	}

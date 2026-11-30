@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"goNotes/services/notes/internal/domain"
+	"goNotes/services/notes/internal/storage"
 	"goNotes/tests/testutil"
 )
 
@@ -13,7 +14,7 @@ func TestStorage_OwnershipAndCascade(t *testing.T) {
 	inf := testutil.LoadInfra(t)
 	inf.ResetTables(t, inf.NotesDBURL, "note_tags", "tags", "notes")
 
-	store, err := New(inf.NotesDBURL, testutil.NewLogger(t))
+	store, err := storage.New(inf.NotesDBURL, testutil.NotesMigrations(t), testutil.NewLogger(t))
 	if err != nil {
 		t.Fatalf("storage.New: %v", err)
 	}
@@ -28,12 +29,10 @@ func TestStorage_OwnershipAndCascade(t *testing.T) {
 		t.Fatalf("CreateNote: %v", err)
 	}
 
-	// Чужой пользователь не должен видеть
 	if _, err := store.GetNoteByID(ctx, stranger, note.ID); err != domain.ErrNoteNotFound {
 		t.Fatalf("expected ErrNoteNotFound for stranger, got %v", err)
 	}
 
-	// Теги + проверка каскада
 	if _, err := store.SetNoteTags(ctx, owner, note.ID, []string{"go", "Go", " redis "}); err != nil {
 		t.Fatalf("SetNoteTags: %v", err)
 	}
@@ -46,7 +45,6 @@ func TestStorage_OwnershipAndCascade(t *testing.T) {
 		t.Fatalf("DeleteNote: %v", err)
 	}
 
-	// note_tags должны каскадно исчезнуть; tags остаются, но у пользователя их больше нет
 	tagsAfter, _ := store.ListTags(ctx, owner)
 	if len(tagsAfter) != 0 {
 		t.Fatalf("expected 0 tags after cascade delete, got %d", len(tagsAfter))
@@ -57,7 +55,10 @@ func TestStorage_WelcomeNoteIdempotent(t *testing.T) {
 	inf := testutil.LoadInfra(t)
 	inf.ResetTables(t, inf.NotesDBURL, "note_tags", "tags", "notes")
 
-	store, _ := New(inf.NotesDBURL, testutil.NewLogger(t))
+	store, err := storage.New(inf.NotesDBURL, testutil.NotesMigrations(t), testutil.NewLogger(t))
+	if err != nil {
+		t.Fatalf("storage.New: %v", err)
+	}
 	t.Cleanup(store.Close)
 
 	ctx := t.Context()
@@ -68,7 +69,6 @@ func TestStorage_WelcomeNoteIdempotent(t *testing.T) {
 		t.Fatalf("first CreateWelcomeNote: %v, note=%v", err, first)
 	}
 
-	// partial unique index должен вернуть nil, nil
 	second, err := store.CreateWelcomeNote(ctx, uid, "welcome", "body")
 	if err != nil {
 		t.Fatalf("second CreateWelcomeNote: %v", err)

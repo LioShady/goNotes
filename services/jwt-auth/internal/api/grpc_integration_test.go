@@ -9,6 +9,7 @@ import (
 	"time"
 
 	authv1 "goNotes/gen/proto/auth/v1"
+	"goNotes/services/jwt-auth/internal/api"
 	"goNotes/services/jwt-auth/internal/auth"
 	"goNotes/services/jwt-auth/internal/hasher"
 	"goNotes/services/jwt-auth/internal/inmem"
@@ -28,7 +29,7 @@ func TestAuthFlow_RegisterLoginRefreshLogout(t *testing.T) {
 
 	logger := testutil.NewLogger(t)
 
-	store, err := storage.New(inf.AuthDBURL, hasher.New(4), logger)
+	store, err := storage.New(inf.AuthDBURL, testutil.AuthMigrations(t), hasher.New(4), logger)
 	if err != nil {
 		t.Fatalf("storage.New: %v", err)
 	}
@@ -47,10 +48,9 @@ func TestAuthFlow_RegisterLoginRefreshLogout(t *testing.T) {
 		t.Fatalf("NewService: %v", err)
 	}
 
-	// in-memory gRPC
 	lis := bufconn.Listen(1024 * 1024)
 	gsrv := grpc.NewServer()
-	authv1.RegisterAuthServiceServer(gsrv, NewGRPCServer(svc, logger))
+	authv1.RegisterAuthServiceServer(gsrv, api.NewGRPCServer(svc, logger))
 	go func() { _ = gsrv.Serve(lis) }()
 	t.Cleanup(gsrv.Stop)
 
@@ -108,7 +108,7 @@ func TestAuthFlow_RegisterLoginRefreshLogout(t *testing.T) {
 		t.Fatal("empty access token after refresh")
 	}
 
-	// 6. Повторный refresh старого -> reuse detected (Unauthenticated)
+	// 6. Повторный refresh старого -> reuse detected
 	_, err = client.Refresh(ctx, &authv1.RefreshRequest{RefreshToken: login.RefreshToken})
 	if err == nil {
 		t.Fatal("expected reuse error")

@@ -20,7 +20,8 @@ type Store struct {
 	hasher *hasher.Hasher
 }
 
-func New(dbURL string, hasher *hasher.Hasher, logger *log.Logger) (*Store, error) {
+// New открывает соединение с БД и применяет миграции
+func New(dbURL, migrationsPath string, hasher *hasher.Hasher, logger *log.Logger) (*Store, error) {
 	db, err := openDB(dbURL)
 	if err != nil {
 		return nil, err
@@ -28,8 +29,7 @@ func New(dbURL string, hasher *hasher.Hasher, logger *log.Logger) (*Store, error
 	logger.Println("connected to database")
 
 	s := &Store{db: db, logger: logger, hasher: hasher}
-	err = s.prepareDB(dbURL)
-	if err != nil {
+	if err := s.prepareDB(dbURL, migrationsPath); err != nil {
 		_ = s.db.Close()
 		return nil, err
 	}
@@ -37,8 +37,10 @@ func New(dbURL string, hasher *hasher.Hasher, logger *log.Logger) (*Store, error
 }
 
 func (s *Store) Close() {
-	err := s.db.Close()
-	if err != nil {
+	if s == nil || s.db == nil {
+		return
+	}
+	if err := s.db.Close(); err != nil {
 		s.logger.Printf("failed to close database connection: %v", err)
 	} else {
 		s.logger.Println("closed database connection")
@@ -56,8 +58,12 @@ func openDB(dbURL string) (*sql.DB, error) {
 	return db, nil
 }
 
-func (s *Store) prepareDB(dbURL string) error {
-	m, err := migrate.New("file:/internal/storage/migrations", dbURL)
+func (s *Store) prepareDB(dbURL, migrationsPath string) error {
+	if migrationsPath == "" {
+		migrationsPath = "/internal/storage/migrations"
+	}
+
+	m, err := migrate.New("file:"+migrationsPath, dbURL)
 	if err != nil {
 		return fmt.Errorf("error preparing migrations: %w", err)
 	}

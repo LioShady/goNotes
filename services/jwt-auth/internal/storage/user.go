@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"goNotes/services/jwt-auth/internal/domain"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 func (s *Store) AddUser(ctx context.Context, login, name, rawPassword string) (*domain.User, error) {
@@ -50,6 +52,13 @@ func (s *Store) AddUser(ctx context.Context, login, name, rawPassword string) (*
 		&user.ProgressPercent,
 		&user.CreatedAt,
 	)
+
+	// pgx v5 оборачивает ошибки PostgreSQL в *pgconn.PgError.
+	// Code "23505" — unique_violation.
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		return nil, domain.ErrUserAlreadyExists
+	}
 	if err != nil {
 		return nil, fmt.Errorf("add user: %w", err)
 	}
