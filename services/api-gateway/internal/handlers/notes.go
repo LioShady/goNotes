@@ -120,6 +120,9 @@ func (h *NotesHandler) ListNotes(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if resp.Notes == nil {
+		resp.Notes = []*notesv1.Note{}
+	}
 	writeJSON(w, http.StatusOK, resp.Notes)
 }
 
@@ -233,6 +236,9 @@ func (h *NotesHandler) SetNoteTags(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if resp.Tags == nil {
+		resp.Tags = []*notesv1.Tag{}
+	}
 	writeJSON(w, http.StatusOK, resp.Tags)
 }
 
@@ -252,5 +258,8 @@ func (h *NotesHandler) ListTags(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if resp.Tags == nil {
+		resp.Tags = []*notesv1.Tag{}
+	}
 	writeJSON(w, http.StatusOK, resp.Tags)
 }

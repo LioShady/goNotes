@@ -70,8 +70,27 @@ func main() {
 	defer rabbitConsumer.Close()
 
 	go func() {
-		if err := rabbitConsumer.Run(ctx); err != nil {
-			log.Printf("rabbitmq consumer stopped with error: %v", err)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			default:
+				if err := rabbitConsumer.Run(ctx); err != nil {
+					log.Printf("rabbitmq consumer stopped with error: %v, retrying in 5s...", err)
+					time.Sleep(5 * time.Second)
+					rabbitConsumer.Close()
+					newConsumer, err := broker.New(cfg.RabbitURL, cfg.RabbitExchange, cfg.RabbitQueue,
+						cfg.RabbitDLX, cfg.RabbitDLQ, cfg.RabbitPrefetch,
+						notesService, log)
+					if err != nil {
+						log.Printf("failed to reconnect to rabbitmq: %v", err)
+						continue
+					}
+					rabbitConsumer = newConsumer
+				} else {
+					return
+				}
+			}
 		}
 	}()
 
